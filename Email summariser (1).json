@@ -1,0 +1,150 @@
+{
+  "name": "Email summariser",
+  "nodes": [
+    {
+      "parameters": {
+        "functionCode": "return [{\n  subject: $json.subject || \"(No Subject)\",\n  body: $json.text || $json.snippet || \"(No Body)\"\n}];"
+      },
+      "id": "3b04bf7b-a9e2-4735-ac21-a5c8dede799e",
+      "name": "Extract Email Content",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [
+        -416,
+        192
+      ]
+    },
+    {
+      "parameters": {
+        "subject": "={{ $('Extract Email Content').item.json.subject }}",
+        "message": "={{ $json.content.parts[0].text }}",
+        "additionalFields": {
+          "toList": [
+            "ismailkabir170@gmail.com"
+          ]
+        }
+      },
+      "id": "469eceba-da8b-4e84-b538-33b1aecad983",
+      "name": "Send Summary Email",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 1,
+      "position": [
+        240,
+        192
+      ],
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "TIklxchwEXUr2Z1o",
+          "name": "Gmail account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "simple": false,
+        "filters": {},
+        "options": {}
+      },
+      "id": "d931e2d0-06e7-499f-bffc-76515f51c064",
+      "name": "Gmail Trigger",
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1,
+      "position": [
+        -720,
+        192
+      ],
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "XI9vEG3ecSFv1cm5",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-flash",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-flash"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=Summarize my email by providing a clear and concise overview of the main points in {{ $json.body }}. Highlight the most important details, action items, and deadlines that require attention. Extract and emphasize any key people, dates, or numbers mentioned. Also, include the subject line {{ $json.subject }} as part of the summary to keep context."
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1,
+      "position": [
+        -208,
+        192
+      ],
+      "id": "14211ba7-4f80-407b-a4ff-34374ca67ab9",
+      "name": "Message a model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "TwCh1rTLmMr4Qgaq",
+          "name": "Google Gemini(PaLM) Api account 2"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Extract Email Content": {
+      "main": [
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gmail Trigger": {
+      "main": [
+        [
+          {
+            "node": "Extract Email Content",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model": {
+      "main": [
+        [
+          {
+            "node": "Send Summary Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "bafbe19a-d511-4843-b493-77af9141defa",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "0193468748c09c94a373dde596fbde0da261c49cfb43c059164e213e9db1028e"
+  },
+  "id": "58QljX0JlDboadpu",
+  "tags": []
+}
